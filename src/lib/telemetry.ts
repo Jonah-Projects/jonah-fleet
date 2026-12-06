@@ -1461,7 +1461,7 @@ export function detectTokenAnomalies(
             ? 'CRITICAL'
             : 'WARNING',
         message: `Plan Quota Burn Velocity: Gemini weekly plan quota is at ${geminiWeekly.toFixed(1)}% remaining (<${TOKEN_ANOMALY_THRESHOLDS.PLAN_QUOTA_WEEKLY_WARNING_PERCENT}% threshold).`,
-        remediation: `Downgrade auxiliary routines ('peer-review', 'optimizer') to medium reasoning effort and standard Flash models (gemini-3.8-flash-medium).`,
+        remediation: `Downgrade auxiliary routines ('peer-review', 'optimizer') to medium or low reasoning effort (gemini-4-hydrogen-medium / gemini-4-hydrogen-low).`,
       });
     }
     if (

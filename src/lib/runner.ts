@@ -1249,7 +1249,7 @@ export async function preserveUncommittedWork(
 export async function runLocalRoutine(options: RunLocalRoutineOptions): Promise<RunLocalRoutineResult> {
   const targetDir = path.resolve(options.targetDir);
   const routine = options.routine;
-  const model = options.model || (DEFAULT_ROUTINE_MODELS as Record<string, string>)[routine] || 'gemini-3.8-flash-medium';
+  const model = options.model || (DEFAULT_ROUTINE_MODELS as Record<string, string>)[routine] || 'gemini-4-hydrogen-medium';
   const printTimeout = options.printTimeout || '30m';
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const hostname = os.hostname();

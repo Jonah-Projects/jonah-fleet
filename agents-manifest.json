@@ -21,9 +21,9 @@
   },
   "models": {
     "default": "gemini-4-hydrogen-medium",
-    "issues-housekeeping": "gemini-3.8-flash-medium",
-    "dependency-update-security-check": "gemini-3.8-flash-medium",
-    "product-planning": "gemini-4-argon-medium"
+    "issues-housekeeping": "gemini-4-hydrogen-medium",
+    "dependency-update-security-check": "gemini-4-hydrogen-medium",
+    "product-planning": "gemini-4-hydrogen-medium"
   },
   "budgets": {
     "weeklyTokens": 8750000,

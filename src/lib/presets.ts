@@ -97,12 +97,12 @@ export interface LessonsConfig {
 
 export const DEFAULT_ROUTINE_MODELS: Record<string, string> = {
   autowork: 'gemini-4-hydrogen-medium',
-  'peer-review': 'gemini-3.8-flash-medium',
-  optimizer: 'gemini-3.8-flash-medium',
-  'issues-housekeeping': 'gemini-3.8-flash-medium',
-  'dependency-update-security-check': 'gemini-3.8-flash-medium',
-  'product-planning': 'gemini-4-argon-medium',
-  'analytics-review': 'gemini-3.8-flash-medium',
+  'peer-review': 'gemini-4-hydrogen-medium',
+  optimizer: 'gemini-4-hydrogen-medium',
+  'issues-housekeeping': 'gemini-4-hydrogen-medium',
+  'dependency-update-security-check': 'gemini-4-hydrogen-medium',
+  'product-planning': 'gemini-4-hydrogen-medium',
+  'analytics-review': 'gemini-4-hydrogen-medium',
   'design-review': 'gemini-4-hydrogen-medium',
 };
 
@@ -130,12 +130,12 @@ export const DEFAULT_ROUTINE_MAX_ITERATIONS: Record<string, number> = {
 
 export const DEFAULT_MODELS_CONFIG: RoutineModels = {
   default: 'gemini-4-hydrogen-medium',
-  'peer-review': 'gemini-3.8-flash-medium',
-  optimizer: 'gemini-3.8-flash-medium',
-  'issues-housekeeping': 'gemini-3.8-flash-medium',
-  'dependency-update-security-check': 'gemini-3.8-flash-medium',
-  'product-planning': 'gemini-4-argon-medium',
-  'analytics-review': 'gemini-3.8-flash-medium',
+  'peer-review': 'gemini-4-hydrogen-medium',
+  optimizer: 'gemini-4-hydrogen-medium',
+  'issues-housekeeping': 'gemini-4-hydrogen-medium',
+  'dependency-update-security-check': 'gemini-4-hydrogen-medium',
+  'product-planning': 'gemini-4-hydrogen-medium',
+  'analytics-review': 'gemini-4-hydrogen-medium',
 };
 
 export const DEFAULT_BUDGETS_CONFIG: RoutineBudgets = {
