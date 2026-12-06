@@ -5,6 +5,13 @@ All notable changes to `jonah-fleet` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.40.2](https://github.com/Jonah-Projects/jonah-fleet/compare/v1.40.1...v1.40.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **models:** replace deprecated gemini-3.8-flash and invalid gemini-4-argon models with gemini-4-hydrogen ([#863](https://github.com/Jonah-Projects/jonah-fleet/issues/863)) ([95f5898](https://github.com/Jonah-Projects/jonah-fleet/commit/95f58982bc392a5cdc7542f7d4b783e8b6106a6b))
+
 ## [1.40.1](https://github.com/Jonah-Projects/jonah-fleet/compare/v1.40.0...v1.40.1) (2026-10-26)
 
 
