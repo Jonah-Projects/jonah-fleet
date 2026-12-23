@@ -5,6 +5,13 @@ All notable changes to `jonah-fleet` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.40.3](https://github.com/Jonah-Projects/jonah-fleet/compare/v1.40.2...v1.40.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **workflows:** rotate stale agy CLI cache, fix self-repo sync, surface loop-guard errors, and patch vite ([#877](https://github.com/Jonah-Projects/jonah-fleet/issues/877)) ([a1b5b0a](https://github.com/Jonah-Projects/jonah-fleet/commit/a1b5b0ab4eade87c04e3017d5b21c45f24ab5928))
+
 ## [2026-12-23]
 
 ### Fixed
