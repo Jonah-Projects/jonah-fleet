@@ -58,7 +58,7 @@ jobs:
 
       - name: Checkout repository
         if: steps.guard.outputs.skip != 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           token: ${{ secrets.GH_PAT || github.token }}
@@ -66,7 +66,7 @@ jobs:
 
       - name: Setup Node.js
         if: steps.guard.outputs.skip != 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
@@ -93,13 +93,18 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           gh auth setup-git
 
+      - name: Compute Antigravity CLI cache key
+        if: steps.guard.outputs.skip != 'true'
+        id: agy-cache-key
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       - name: Cache Antigravity CLI
         if: steps.guard.outputs.skip != 'true'
         id: cache-agy
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.local/bin/agy
-          key: agy-cli-linux-amd64-v1
+          key: agy-cli-linux-amd64-v2-${{ steps.agy-cache-key.outputs.date }}
 
       - name: Install Antigravity CLI
         if: steps.guard.outputs.skip != 'true' && steps.cache-agy.outputs.cache-hit != 'true'
@@ -108,7 +113,10 @@ jobs:
 
       - name: Add Antigravity CLI to PATH
         if: steps.guard.outputs.skip != 'true'
-        run: echo "$HOME/.local/bin" >> $GITHUB_PATH
+        run: |
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          export PATH="$HOME/.local/bin:$PATH"
+          agy --version || true
 
       - name: Write Antigravity OAuth Token
         if: steps.guard.outputs.skip != 'true'

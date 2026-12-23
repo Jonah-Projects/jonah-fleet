@@ -702,4 +702,77 @@ describe('Wrapper Script Execution Integration', () => {
     expect(stderrOutput).toContain('Individual quota reached');
     expect(stderrOutput).toContain('[agent:error]');
   });
+
+  it('surfaces unrecognized JSON failure events and non-zero exit diagnostics instead of exiting silently', async () => {
+    const mockRunnerPath = path.join(tmpDir, 'mock-silent-json-failure.js');
+    const mockCode = `
+      console.log(JSON.stringify({ event: 'result', result: { is_error: true, error_message: 'Model gemini-4-hydrogen-medium not supported by this CLI version' } }));
+      process.exit(1);
+    `;
+    fs.writeFileSync(mockRunnerPath, mockCode, 'utf8');
+
+    let stderrOutput = '';
+    let exitCode: number | null = null;
+    await new Promise<void>((resolve) => {
+      const child = spawn(process.execPath, [scriptPath], {
+        cwd: tmpDir,
+        env: {
+          ...process.env,
+          ROUTINE: 'dependency-update-security-check',
+          RUNNER_BIN: `${process.execPath} ${mockRunnerPath}`,
+        },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+
+      child.stderr?.on('data', (d) => {
+        stderrOutput += d.toString();
+      });
+
+      child.on('close', (code) => {
+        exitCode = code;
+        resolve();
+      });
+    });
+
+    expect(exitCode).toBe(1);
+    expect(stderrOutput).toContain('Model gemini-4-hydrogen-medium not supported by this CLI version');
+    expect(stderrOutput).toContain('[agent:error]');
+  });
+
+  it('dumps recent raw runner output when runner exits non-zero after emitting unrecognized JSON events', async () => {
+    const mockRunnerPath = path.join(tmpDir, 'mock-opaque-json-failure.js');
+    const mockCode = `
+      console.log(JSON.stringify({ type: 'system', detail: 'unexpected handshake failure' }));
+      process.exit(1);
+    `;
+    fs.writeFileSync(mockRunnerPath, mockCode, 'utf8');
+
+    let stderrOutput = '';
+    let exitCode: number | null = null;
+    await new Promise<void>((resolve) => {
+      const child = spawn(process.execPath, [scriptPath], {
+        cwd: tmpDir,
+        env: {
+          ...process.env,
+          ROUTINE: 'optimizer',
+          RUNNER_BIN: `${process.execPath} ${mockRunnerPath}`,
+        },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+
+      child.stderr?.on('data', (d) => {
+        stderrOutput += d.toString();
+      });
+
+      child.on('close', (code) => {
+        exitCode = code;
+        resolve();
+      });
+    });
+
+    expect(exitCode).toBe(1);
+    expect(stderrOutput).toContain('unexpected handshake failure');
+    expect(stderrOutput).toContain('exited with code 1');
+  });
 });
+

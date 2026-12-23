@@ -69,6 +69,8 @@ describe('Sync Fleet Workflow Logic & Drift Scenarios', () => {
     const wfPath = path.join(process.cwd(), 'templates/workflows/sync-fleet.yml');
     const content = fs.readFileSync(wfPath, 'utf8');
 
+    expect(content).toContain('node dist/index.js sync --check');
+    expect(content).toContain('node dist/index.js sync --force');
     expect(content).toContain('npx --yes jonah-fleet sync --check');
     expect(content).toContain('npx --yes jonah-fleet sync --force');
     expect(content).toContain('git checkout -B "$BRANCH_NAME"');

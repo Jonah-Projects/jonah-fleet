@@ -16,13 +16,13 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
@@ -51,8 +51,15 @@ jobs:
       - name: Run jonah-fleet sync
         id: sync
         run: |
-          npx --yes jonah-fleet sync --check || true
-          npx --yes jonah-fleet sync --force
+          if [ -f "package.json" ] && node -e 'process.exit(JSON.parse(require("fs").readFileSync("package.json", "utf8")).name === "jonah-fleet" ? 0 : 1)'; then
+            npm ci
+            npm run build
+            node dist/index.js sync --check || true
+            node dist/index.js sync --force
+          else
+            npx --yes jonah-fleet sync --check || true
+            npx --yes jonah-fleet sync --force
+          fi
 
       - name: Check for changes
         id: git-check

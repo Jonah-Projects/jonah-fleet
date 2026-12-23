@@ -5,6 +5,22 @@ All notable changes to `jonah-fleet` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2026-12-23]
+
+### Fixed
+
+* **workflows:** replace static `agy-cli-linux-amd64-v1` cache key with a daily-rotating `agy-cli-linux-amd64-v2-YYYY-MM-DD` key across all routine workflows and log `agy --version`, preventing stale cached CLI binaries from rejecting newly added Gemini 4 models.
+* **workflows:** update `sync-fleet.yml` to build and invoke `node dist/index.js sync` when executing inside `jonah-fleet` itself while preserving `npx --yes jonah-fleet sync` in downstream repositories.
+* **loop-guard:** surface unrecognized JSON failure payloads (`result.is_error`, `type: "error"`, `status: "error"`) and dump recent raw runner output on silent non-zero exits in `run-with-loop-guard.js`.
+
+### Changed
+
+* **workflows:** upgrade official GitHub Actions (`actions/checkout@v6`, `actions/setup-node@v6`, `actions/cache@v5`) across all workflow templates and active repository workflows to run natively on Node.js 24.
+
+### Security
+
+* **dependencies:** resolve critical `vite` vulnerability (`GHSA-p4f5-76q4-ffq7`) in lockfile dependencies.
+
 ## [1.40.2](https://github.com/Jonah-Projects/jonah-fleet/compare/v1.40.1...v1.40.2) (2026-12-06)
 
 
