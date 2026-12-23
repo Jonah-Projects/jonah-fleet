@@ -521,6 +521,57 @@ describe('Workflow Validation & Invariants', () => {
       expect(content).toContain('No open actionable issues or draft PRs found after merge');
     }
   });
+
+  it('uses a daily-rotating cache key for Antigravity CLI and logs agy version across all routine workflows', () => {
+    const routineWorkflows = [
+      'autowork-cron.yml',
+      'dependency-check-cron.yml',
+      'issues-housekeeping-cron.yml',
+      'prompt-optimizer-cron.yml',
+      'trigger-autowork-manual.yml',
+      'trigger-autowork-on-bug.yml',
+      'trigger-autowork-on-merge.yml',
+      'trigger-autowork-on-assign.yml',
+      'trigger-review-routine.yml',
+      'analytics-review-cron.yml',
+      'design-review-cron.yml',
+    ];
+
+    for (const file of routineWorkflows) {
+      const templatePath = path.join(workflowsDir, file);
+      const githubPath = path.join(process.cwd(), '.github/workflows', file);
+      const targets = fs.existsSync(githubPath) ? [templatePath, githubPath] : [templatePath];
+
+      for (const filePath of targets) {
+        const content = fs.readFileSync(filePath, 'utf8');
+        expect(content, `${filePath} must not pin static agy-cli-linux-amd64-v1 cache key`).not.toContain('key: agy-cli-linux-amd64-v1');
+        expect(content, `${filePath} must compute a daily rotating cache key`).toContain('id: agy-cache-key');
+        expect(content, `${filePath} must use date-scoped v2 cache key`).toContain('key: agy-cli-linux-amd64-v2-${{ steps.agy-cache-key.outputs.date }}');
+        expect(content, `${filePath} must log agy version for diagnostics`).toContain('agy --version');
+      }
+    }
+  });
+
+  it('uses Node 24-compatible official GitHub Actions versions across all workflows', () => {
+    const dirs = [workflowsDir, path.join(process.cwd(), '.github/workflows')];
+    for (const dir of dirs) {
+      const files = fs.readdirSync(dir).filter((f) => f.endsWith('.yml') || f.endsWith('.yaml'));
+      for (const file of files) {
+        const filePath = path.join(dir, file);
+        const content = fs.readFileSync(filePath, 'utf8');
+        expect(content, `${filePath} should upgrade actions/checkout from v4`).not.toContain('actions/checkout@v4');
+        expect(content, `${filePath} should upgrade actions/setup-node from v4`).not.toContain('actions/setup-node@v4');
+        expect(content, `${filePath} should upgrade actions/cache from v4`).not.toContain('actions/cache@v4');
+      }
+    }
+  });
+
+  it('maintains byte-for-byte parity between templates/workflows/sync-fleet.yml and .github/workflows/sync-fleet.yml', () => {
+    const templatePath = path.join(workflowsDir, 'sync-fleet.yml');
+    const githubPath = path.join(process.cwd(), '.github/workflows/sync-fleet.yml');
+    expect(fs.readFileSync(githubPath, 'utf8')).toBe(fs.readFileSync(templatePath, 'utf8'));
+  });
 });
+
 
 

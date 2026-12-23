@@ -443,8 +443,22 @@ async function main() {
     },
   });
 
+  const recentRawLines = [];
+  const MAX_RECENT_RAW_LINES = 20;
+  let surfacedErrorOutput = false;
+
+  const recordRawLine = (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    recentRawLines.push(trimmed);
+    if (recentRawLines.length > MAX_RECENT_RAW_LINES) {
+      recentRawLines.shift();
+    }
+  };
+
   const stdoutParser = new LineParser((line) => {
     guard.feedLine(line);
+    recordRawLine(line);
 
     try {
       const parsed = JSON.parse(line.trim());
@@ -467,12 +481,32 @@ async function main() {
               console.log(`[tool:error] ${summary}`);
             }
           }
-        } else if (parsed.event === 'result' && parsed.result?.response) {
-          console.log(`\n${parsed.result.response}\n`);
-        } else if (parsed.event === 'error' || parsed.error) {
+        } else if (parsed.event === 'result' && parsed.result) {
+          if (parsed.result.is_error || parsed.result.error || parsed.result.error_message) {
+            const errMsg =
+              parsed.result.error_message ||
+              parsed.result.error?.message ||
+              (typeof parsed.result.error === 'string'
+                ? parsed.result.error
+                : JSON.stringify(parsed.result));
+            surfacedErrorOutput = true;
+            console.error(`\n[agent:error] ${errMsg}`);
+          } else if (parsed.result.response) {
+            console.log(`\n${parsed.result.response}\n`);
+          }
+        } else if (
+          parsed.event === 'error' ||
+          parsed.error ||
+          parsed.type === 'error' ||
+          parsed.status === 'error' ||
+          parsed.is_error
+        ) {
           const errMsg =
             parsed.error?.message ||
+            parsed.error_message ||
+            parsed.message ||
             (typeof parsed.error === 'string' ? parsed.error : JSON.stringify(parsed.error || parsed));
+          surfacedErrorOutput = true;
           console.error(`\n[agent:error] ${errMsg}`);
         }
         return;
@@ -485,6 +519,10 @@ async function main() {
 
   const stderrParser = new LineParser((line) => {
     guard.feedLine(line);
+    recordRawLine(line);
+    if (line.trim()) {
+      surfacedErrorOutput = true;
+    }
     console.error(line);
   });
 
@@ -509,6 +547,7 @@ async function main() {
     });
 
     childProcess.on('error', (err) => {
+      surfacedErrorOutput = true;
       console.error(`Failed to launch '${command}':`, err.message);
       resolve(1);
     });
@@ -552,6 +591,18 @@ async function main() {
     }
 
     process.exit(1);
+  }
+
+  if (exitCode !== 0 && !surfacedErrorOutput) {
+    console.error(`\n[loop-guard] Runner '${command}' exited with code ${exitCode} without surfacing an error event.`);
+    if (recentRawLines.length > 0) {
+      console.error(`[loop-guard] Recent runner output (last ${recentRawLines.length} lines):`);
+      for (const rawLine of recentRawLines) {
+        console.error(`  ${rawLine}`);
+      }
+    } else {
+      console.error('[loop-guard] Runner produced no stdout/stderr output before exiting.');
+    }
   }
 
   process.exit(exitCode);
