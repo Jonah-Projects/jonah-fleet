@@ -2,54 +2,49 @@
 
 ## Project Overview
 
-`jonah-fleet` is the centralized repository and distribution CLI for the Jonah autonomous agent fleet. It provides Symphony-aligned prompt routines, claim protocols, engineering skills, and GitHub Actions workflows to turn any repository into an autonomous agent-driven development environment.
+{Brief 1-2 paragraph description of the project, core capabilities, and target users.}
 
 ## Tech Stack
 
-- **Runtime / Language**: Node.js >= 22.0.0 with TypeScript (strict mode, NodeNext module resolution)
-- **CLI Framework**: Commander.js with `picocolors`
-- **Bundler**: `tsup` (generating ESM bundle and TypeScript declarations in `dist/`)
-- **Testing**: Vitest (`vitest`) for unit tests, drift checks, and prompt invariant validations
-- **Package Manager**: npm (lockfile committed)
-- **CI / CD**: GitHub Actions with Google Release Please and native OIDC npm Trusted Publishing
+- **Framework / Language**: Node.js
+- **Backend / Database**: {e.g. PostgreSQL, Supabase, SQLite, Redis}
+- **Styling / UI**: {e.g. Tailwind CSS, Radix UI, CSS Modules}
+- **Testing**: Vitest
+- **Deployment**: {e.g. Vercel, Cloudflare, Docker, AWS}
+- **Package Manager**: npm
 
 ## Development Workflows
 
 ```bash
-npm run dev          # Watch mode build (tsup --watch)
-npm run build        # Production build (tsup)
-npm run type-check   # TypeScript type check (tsc --noEmit)
-npm test             # Run Vitest test suite once
-npm run test:watch   # Vitest in watch mode
+npm run dev          # Local dev server / run
+npm run build        # Production build
+npm run lint         # Lint / static analysis
+npm run type-check   # Type / compiler check
+npm test             # Run test suite
+npm run test:watch   # Run tests in watch mode
 ```
 
 ## Project Structure
 
 ```
 src/
-  commands/       # CLI commands (init, sync, status, contribute)
-  lib/            # Fleet manifest, installer, drift detector, preset configs
-  index.ts        # CLI entrypoint
-templates/
-  prompts/        # Core generic prompt routines (autowork, peer-review, optimizer, etc.)
-  workflows/      # GitHub Actions workflows distributed to consumer repositories
-  skills/         # Reusable engineering skills (.agents/skills/*)
-  docs/           # Documentation templates (AGENTS.template.md)
-tests/            # Unit and prompt validation test suites
-schema.json       # JSON Schema for agents-manifest.json
+  app/            # App routes and views
+  components/     # UI components
+  lib/            # Domain logic and helpers
+tests/            # Test suites
+.agents/          # Local agent skills and configuration
+.github/prompts/  # Autonomous agent routines (managed by jonah-fleet)
 ```
 
 ## Key Architecture Patterns
 
-- **Pure Generic Prompts**: Prompts in `templates/prompts/` are 100% repository-agnostic and dynamically ingest project commands and conventions from the consumer repo's `AGENTS.md`.
-- **Manifest-Driven Installation**: Target projects configure enabled routines and skills via `agents-manifest.json`.
-- **Model Family Discipline**: Always track the latest version strictly within a model's designated family (e.g. Flash stays on Flash). Never substitute across model tiers (e.g. Flash to Pro) because fleet throughput, latency, and weekly token budgets are calibrated specifically for Flash.
-- **Drift Detection**: `jonah-fleet sync` and `jonah-fleet status` compare local project prompt/workflow files against fleet templates to surface updates and drifts.
-- **Bi-directional Bridge**: `optimizer.md` in consumer projects proposes generic orchestrator enhancements upstream to `jonah-fleet`.
-- **The Red Gate Invariant**: Always execute a failing test or verifier before modifying code. If the check passes before changes, diagnose immediately whether the issue is already resolved (saving hours of work) or the test is a vacuous assertion.
-- **Defect Taxonomy of Bogus Green Checks**: The most expensive errors come from checks reporting success for work they did not do. Interrogate verification against the 6 defect shapes (Vacuous assertion, Silent no-match, Errored check, Wrong reference, Stale premise, Scope mismatch). Always prove a positive before believing a negative.
+- **Separation of Concerns**: Keep business logic pure and isolated from UI rendering and framework adapters.
+- **Error Handling**: Validate inputs at server and module boundaries. Return explicit structured errors.
+- **Testing Philosophy**: Write regression unit tests for every bug fix and integration tests for key workflows.
+- **The Red Gate Invariant**: Always execute a failing test or verifier before modifying code. If the check passes before changes, diagnose immediately whether the issue is already resolved or the test is a vacuous assertion.
+- **Defect Taxonomy of Bogus Green Checks**: Interrogate verification against the 6 defect shapes (Vacuous assertion, Silent no-match, Errored check, Wrong reference, Stale premise, Scope mismatch). Always prove a positive before believing a negative.
 - **Anti-Hallucination Disk Read-Back**: Verify generated code, configs, and artifacts by reading values directly back from the file on disk, never from in-memory variables or shell command echoes.
-- **Precision Git Scoping**: Never run bare `git commit` or blind `git add .` in multi-agent environments. Scope commits explicitly (`git commit -m "..." -- <paths>`) to avoid sweeping in uncommitted scratch files or concurrent agent artifacts.
+- **Precision Git Scoping**: Never run bare `git commit` or blind `git add .` in multi-agent environments. Scope commits explicitly (`git commit -m "..." -- <paths>`).
 - **Autonomous Surfacing Cadence**: Timeboxing is for surfacing progress, never for stopping. Checkpoints report status without halting execution. Never yield the turn or ask rhetorical permission questions ("Shall I continue?").
 
 ## Requirements Discovery & Inquisitive Stance
@@ -69,8 +64,8 @@ schema.json       # JSON Schema for agents-manifest.json
 
 ## Conventions
 
-- **Language**: All code, documentation, prompt templates, and issues MUST be written in **English**.
-- **Changelog**: Append user-facing changes to `CHANGELOG.md` under today's date section following Keep a Changelog.
+- **Language**: All code, comments, commit messages, and PR titles must be written in **English**.
+- **Changelog**: Append user-facing changes to `CHANGELOG.md` under today's date section.
 - **Fleet Run Footer & Badge**: Every GitHub comment, issue edit, and PR description posted by automated Actions must end with the unified Fleet footer and run badge:
   ```markdown
   [![Fleet](https://img.shields.io/badge/Fleet-Autonomous_Command-BBF65D?style=flat&logo=githubactions)](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})
@@ -82,27 +77,28 @@ schema.json       # JSON Schema for agents-manifest.json
 
 ### 1-Click Assignment Trigger
 
-Assigning any issue in GitHub's native sidebar Assignees dropdown to the designated fleet bot account (e.g. `@jonah-fleet-bot` or configured `vars.AGENT_BOT_LOGIN`) automatically triggers Autowork in Targeted mode via `trigger-autowork-on-assign.yml`.
+Assigning any issue in GitHub's native sidebar Assignees dropdown to the designated fleet bot account (configured via `vars.AGENT_BOT_LOGIN` or machine user) automatically triggers Autowork in Targeted mode via `trigger-autowork-on-assign.yml`.
 
 ### Manual Dispatch & Badge Link
 
 To trigger the Autowork routine manually on any specific issue, use the GitHub Actions `workflow_dispatch` trigger or embed this badge link in issue templates/descriptions:
 
 ```markdown
-[![Trigger Autowork](https://img.shields.io/badge/Autowork-Run_Targeted-blue?style=for-the-badge&logo=githubactions)](https://github.com/Jonah-Projects/jonah-fleet/actions/workflows/trigger-autowork-manual.yml)
+[![Trigger Autowork](https://img.shields.io/badge/Autowork-Run_Targeted-blue?style=for-the-badge&logo=githubactions)](https://github.com/OWNER/REPO/actions/workflows/trigger-autowork-manual.yml)
 ```
 
 ## Design System & UI Guardrails
 
-- **Design Token Purity**: Adhere strictly to project-defined design tokens and CSS/Tailwind utilities. Avoid arbitrary sizing or bespoke button styling.
-- **Accessibility & Contrast**: Verify WCAG AA 4.5:1 minimum contrast on all readable text surfaces.
-- **CTA & Visual Hierarchy**: Maintain a single primary forward CTA per view/tab to prevent decision fatigue.
-- **Viewport Density & Nudge Budget**: Prevent visual crowding by ensuring persistent banners, cards, or nudges do not stack concurrently above the fold on mobile viewports (~390px).
+- **Design Token Purity**: Use standard design system tokens and scale classes. Avoid arbitrary values (e.g. `text-[...px]`, `w-[...px]`) and bespoke inline overrides.
+- **Accessibility & Contrast**: Enforce WCAG AA 4.5:1 minimum text contrast across light and dark themes (e.g. avoid unreadable low-contrast text on dark backgrounds).
+- **CTA & Visual Hierarchy**: Maintain at most one primary forward action button (`.btn-primary`) per view/tab to prevent choice paralysis.
+- **Viewport Density & Nudge Budget**: Ensure banners, nudges, and sticky elements do not stack concurrently or crowd mobile viewports (~390px above the fold).
 
 ## Security Guidelines
 
-- Zero hardcoded secrets, API keys, or tokens in source code or template prompts.
-- All Actions use least-privilege tokens and OIDC trusted publishing.
+- Auth boundaries required for all sensitive mutations.
+- Never commit credentials, tokens, or secret keys to version control.
+- Validate request inputs and sanitize outputs.
 
 ## Operational Memory (LESSONS.md)
 
